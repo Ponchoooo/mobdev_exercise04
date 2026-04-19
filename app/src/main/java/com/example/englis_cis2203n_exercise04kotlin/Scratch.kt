@@ -3,6 +3,8 @@ package com.example.englis_cis2203n_exercise04kotlin
 import kotlin.math.abs
 import kotlinx.coroutines.*
 import kotlin.random.Random
+import java.lang.reflect.Proxy
+import kotlin.reflect.KClass
 
 data class User(val username: String, var score: Int)
 
@@ -188,7 +190,7 @@ fun stateMachine(block: StateMachineDSL.() -> Unit): StateMachineDSL {
     return dsl
 }
 
-// Test Classes
+// Test Classes for State Machine
 class Cat // 1 vowel
 class Hippo // 2 vowels
 class Eagle // 3 vowels
@@ -259,9 +261,6 @@ class QuantumList<T : Comparable<T>>(private val elements: List<T>) {
 
 /**
  * Reliably finds the true maximum element in a QuantumList while minimizing calls.
- * 
- * Each pass over all indices has a ~83.7% chance of seeing the true maximum at least once.
- * 7 passes provide a failure rate of approx (0.163)^7 < 0.000004 (99.9996% reliability).
  */
 fun <T : Comparable<T>> findTrueMaxReliably(list: QuantumList<T>): T {
     var currentMax: T? = null
@@ -274,6 +273,43 @@ fun <T : Comparable<T>> findTrueMaxReliably(list: QuantumList<T>): T {
         }
     }
     return currentMax!!
+}
+
+// --- DI Container with Saboteur Task ---
+
+interface Saboteur
+
+interface Arithmetic {
+    fun subtract(a: Int, b: Int): Int
+}
+
+class SabotageArithmetic : Arithmetic, Saboteur {
+    override fun subtract(a: Int, b: Int) = a - b
+}
+
+class DIContainer {
+    private val bindings = mutableMapOf<KClass<*>, KClass<*>>()
+
+    fun <T : Any, Impl : T> bind(interfaceClazz: KClass<T>, implementationClazz: KClass<Impl>) {
+        bindings[interfaceClazz] = implementationClazz
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    fun <T : Any> inject(clazz: KClass<T>): T {
+        val implClass = bindings[clazz] ?: clazz
+        val instance = implClass.java.getDeclaredConstructor().newInstance()
+        
+        if (instance is Saboteur) {
+            return Proxy.newProxyInstance(
+                implClass.java.classLoader,
+                implClass.java.interfaces
+            ) { _, method, args ->
+                val reversedArgs = args?.reversedArray()
+                method.invoke(instance, *(reversedArgs ?: emptyArray()))
+            } as T
+        }
+        return instance as T
+    }
 }
 
 fun main() = runBlocking {
@@ -364,6 +400,12 @@ fun main() = runBlocking {
     val qData = listOf(10, 20, 100, 50, 30)
     val qList = QuantumList(qData)
     println("QuantumList True Max: ${findTrueMaxReliably(qList)} (Calls: ${qList.callCount})")
+
+    // DI Container Task
+    val container = DIContainer()
+    container.bind(Arithmetic::class, SabotageArithmetic::class)
+    val calc = container.inject(Arithmetic::class)
+    println("Sabotaged Subtraction (10 - 4): ${calc.subtract(10, 4)}") // Expected 4 - 10 = -6
 }
 
 fun greetUser(name: String): String {
