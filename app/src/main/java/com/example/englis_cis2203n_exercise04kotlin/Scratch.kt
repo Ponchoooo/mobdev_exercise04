@@ -94,6 +94,27 @@ fun sortStringsComplex(strings: List<String>): List<String> {
     )
 }
 
+fun generateCustomSequence(n: Int) = sequence {
+    var current = n.toLong()
+    var count = 1
+    val lastFour = mutableListOf<Long>()
+
+    while (true) {
+        yield(current)
+        if (current % 13 == 0L) break
+
+        lastFour.add(current)
+        if (lastFour.size > 4) lastFour.removeAt(0)
+
+        count++
+        if (count % 5 == 0) {
+            current = lastFour.sum()
+        } else {
+            current = if (current % 2 == 0L) current / 2 else current * 3 + 1
+        }
+    }
+}
+
 fun main() {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -148,6 +169,9 @@ fun main() {
     // Complex String Sort Task
     val stringList = listOf("racecar", "level", "KKK", "abc", "deed")
     println("Sorted Strings: ${sortStringsComplex(stringList)}")
+
+    // Custom Sequence Task
+    println("Sequence starting from 3: ${generateCustomSequence(3).toList()}")
 }
 
 fun greetUser(name: String): String {
