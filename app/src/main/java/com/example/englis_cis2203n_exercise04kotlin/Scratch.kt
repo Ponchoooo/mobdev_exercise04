@@ -2,6 +2,7 @@ package com.example.englis_cis2203n_exercise04kotlin
 
 import kotlin.math.abs
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
 import kotlin.random.Random
 import java.lang.reflect.Proxy
 import kotlin.reflect.KClass
@@ -364,6 +365,26 @@ class KnightMovementScope(val board: Board, val turnCounter: TurnCounter, val gr
     }
 }
 
+// --- Custom Flow Operator Task ---
+
+fun Flow<Int>.juggle(capacity: Int): Flow<Int> = flow {
+    val internalBuffer = mutableListOf<Int>()
+    collect { value ->
+        if (internalBuffer.size >= capacity) {
+            internalBuffer.removeAll { it % 2 != 0 }
+        }
+        
+        // emit naturally suspends upstream until downstream collector catches up.
+        emit(value)
+        
+        // Track buffer size (simulate capacity)
+        internalBuffer.add(value)
+        if (internalBuffer.size > capacity) {
+            internalBuffer.removeAt(0)
+        }
+    }
+}
+
 fun main() = runBlocking {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -475,6 +496,10 @@ fun main() = runBlocking {
         val newPos = pos.moveKnight(1, 2)
         println("Knight moved to $newPos (Turns: ${turnCounter.count})")
     }
+
+    // Custom Flow Operator Task
+    println("Juggle Flow (Capacity 2):")
+    (1..5).asFlow().juggle(2).collect { println("Received: $it") }
 }
 
 fun greetUser(name: String): String {
