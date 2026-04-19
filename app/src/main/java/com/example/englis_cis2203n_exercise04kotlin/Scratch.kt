@@ -1,7 +1,7 @@
 package com.example.englis_cis2203n_exercise04kotlin
 
 import kotlin.math.abs
-import kotlin.reflect.KClass
+import kotlinx.coroutines.*
 
 data class User(val username: String, var score: Int)
 
@@ -193,7 +193,52 @@ class Hippo // 2 vowels
 class Eagle // 3 vowels
 class Ant // 1 vowel
 
-fun main() {
+// --- Coroutines Deadlock Detective Task ---
+
+class TimeParadoxException(message: String) : Exception(message)
+
+class JobNode(
+    val name: String,
+    val dependencies: List<JobNode> = emptyList(),
+    val action: suspend () -> Unit
+)
+
+fun detectCycle(nodes: List<JobNode>) {
+    val visited = mutableSetOf<JobNode>()
+    val visiting = mutableSetOf<JobNode>()
+
+    fun dfs(node: JobNode) {
+        if (node in visiting) throw TimeParadoxException("Circular deadlock detected at node: ${node.name}")
+        if (node in visited) return
+
+        visiting.add(node)
+        node.dependencies.forEach { dfs(it) }
+        visiting.remove(node)
+        visited.add(node)
+    }
+
+    nodes.forEach { dfs(it) }
+}
+
+suspend fun executeDependencyGraph(nodes: List<JobNode>) = coroutineScope {
+    detectCycle(nodes)
+
+    val jobCache = mutableMapOf<JobNode, Deferred<Unit>>()
+
+    fun startJob(node: JobNode): Deferred<Unit> = jobCache.getOrPut(node) {
+        async {
+            // Wait for all dependencies to finish
+            node.dependencies.forEach { startJob(it).await() }
+            println("Executing job: ${node.name}")
+            node.action()
+        }
+    }
+
+    nodes.forEach { startJob(it) }
+    jobCache.values.awaitAll()
+}
+
+fun main() = runBlocking {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
     var age = 23           // Replace with your actual age
@@ -267,6 +312,26 @@ fun main() {
         }
     }
     println("State Machine Transitions: ${sm.transitions}")
+
+    // Coroutines Deadlock Detective Task
+    val jobC = JobNode("Job C", emptyList()) { delay(100); println("Done C") }
+    val jobB = JobNode("Job B", listOf(jobC)) { delay(100); println("Done B") }
+    val jobA = JobNode("Job A", listOf(jobB)) { delay(100); println("Done A") }
+
+    println("Starting dependency graph...")
+    executeDependencyGraph(listOf(jobA, jobB, jobC))
+    println("Graph execution complete.")
+
+    // Test cycle
+    /*
+    val cycleA = JobNode("Cycle A", emptyList()) { }
+    val cycleB = JobNode("Cycle B", listOf(cycleA)) { }
+    // Manually creating a cycle for demonstration
+    val jobList = listOf(
+        JobNode("A", listOf(JobNode("B", listOf(JobNode("A", emptyList()) { } )) { } )) { }
+    )
+    // executeDependencyGraph(jobList) // This would throw TimeParadoxException
+    */
 }
 
 fun greetUser(name: String): String {
