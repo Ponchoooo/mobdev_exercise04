@@ -17,6 +17,16 @@ class CalculatorActivity : AppCompatActivity() {
         return a + b
     }
 
+    private fun calculateResult(secondOperand: Double): Double {
+        return when (currentOperator) {
+            "+" -> firstOperand + secondOperand
+            "-" -> firstOperand - secondOperand
+            "*" -> firstOperand * secondOperand
+            "/" -> if (secondOperand != 0.0) firstOperand / secondOperand else 0.0
+            else -> secondOperand
+        }
+    }
+
     private fun performOperation() {
         val number = currentInput.toDoubleOrNull() ?: 0.0
         // Further logic will go here
