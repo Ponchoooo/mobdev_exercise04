@@ -1,6 +1,28 @@
 package com.example.englis_cis2203n_exercise04kotlin
 
+import kotlin.math.abs
+
 data class User(val username: String, var score: Int)
+
+fun alternatingSumWithTwist(numbers: List<Int>): Int {
+    var total = 0
+    for (i in numbers.indices) {
+        var num = numbers[i]
+        
+        // Twist: If multiple of 7, replace with sum of digits
+        if (num % 7 == 0) {
+            num = abs(num).toString().map { it.digitToInt() }.sum()
+        }
+        
+        // Alternating logic: Even index -> Add, Odd index -> Subtract
+        if (i % 2 == 0) {
+            total += num
+        } else {
+            total -= num
+        }
+    }
+    return total
+}
 
 fun String.vcvShift(): String {
     if (this.length % 2 == 0) return this
@@ -71,6 +93,10 @@ fun main() {
     println("Original: $testString, Shifted: ${testString.vcvShift()}")
     val complexString = "cbabc"
     println("Original: $complexString, Shifted: ${complexString.vcvShift()}")
+
+    // Odd-Even Alternating Sum with a Twist
+    val numbers = listOf(7, 14, 3) // 7->7, 14->5, 3->3. Logic: 7 - 5 + 3 = 5
+    println("Alternating Sum of $numbers: ${alternatingSumWithTwist(numbers)}")
 }
 
 fun greetUser(name: String): String {
