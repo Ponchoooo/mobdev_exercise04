@@ -312,6 +312,33 @@ class DIContainer {
     }
 }
 
+// --- Knight Movement Task with context receivers simulation ---
+
+class Board(val size: Int = 8)
+class TurnCounter(var count: Int = 0)
+class GravityState(var isInverted: Boolean = false)
+
+data class Position(val x: Int, val y: Int)
+
+fun KnightMovementContext(board: Board, turnCounter: TurnCounter, gravity: GravityState, block: KnightMovementScope.() -> Unit) {
+    KnightMovementScope(board, turnCounter, gravity).block()
+}
+
+class KnightMovementScope(val board: Board, val turnCounter: TurnCounter, val gravity: GravityState) {
+    fun Position.moveKnight(dx: Int, dy: Int): Position {
+        val multiplier = if (gravity.isInverted) -1 else 1
+        val newX = x + dx
+        val newY = y + (dy * multiplier)
+        
+        if (newX !in 0 until board.size || newY !in 0 until board.size) {
+            throw IllegalArgumentException("Out of bounds")
+        }
+        
+        turnCounter.count++
+        return Position(newX, newY)
+    }
+}
+
 fun main() = runBlocking {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -406,6 +433,17 @@ fun main() = runBlocking {
     container.bind(Arithmetic::class, SabotageArithmetic::class)
     val calc = container.inject(Arithmetic::class)
     println("Sabotaged Subtraction (10 - 4): ${calc.subtract(10, 4)}") // Expected 4 - 10 = -6
+
+    // Knight Movement Task
+    val board = Board()
+    val turnCounter = TurnCounter()
+    val gravity = GravityState(isInverted = true)
+    val pos = Position(0, 0)
+    
+    KnightMovementContext(board, turnCounter, gravity) {
+        val newPos = pos.moveKnight(1, 2)
+        println("Knight moved to $newPos (Turns: ${turnCounter.count})")
+    }
 }
 
 fun greetUser(name: String): String {
