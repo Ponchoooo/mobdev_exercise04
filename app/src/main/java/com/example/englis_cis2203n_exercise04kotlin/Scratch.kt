@@ -2,6 +2,38 @@ package com.example.englis_cis2203n_exercise04kotlin
 
 data class User(val username: String, var score: Int)
 
+fun String.vcvShift(): String {
+    if (this.length % 2 == 0) return this
+
+    val vowels = "aeiouAEIOU"
+    val result = StringBuilder()
+    var i = 0
+
+    while (i < this.length) {
+        if (i > 0 && i < this.length - 1) {
+            val prev = this[i - 1]
+            val mid = this[i]
+            val next = this[i + 1]
+
+            val isVowel = mid in vowels
+            val isConsonant = prev.isLetter() && prev.lowercaseChar() !in vowels
+            val identicalConsonants = prev.lowercaseChar() == next.lowercaseChar() && isConsonant
+
+            if (isVowel && identicalConsonants) {
+                // Remove the previous character already added to result
+                result.deleteCharAt(result.length - 1)
+                val block = "${prev}${mid.uppercaseChar()}${next}"
+                result.append(block).append(block)
+                i += 2 // Skip the next character as it was part of the block
+                continue
+            }
+        }
+        result.append(this[i])
+        i++
+    }
+    return result.toString()
+}
+
 fun main() {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -33,6 +65,12 @@ fun main() {
     // Task A3 (General) - greetUser
     val greeting = greetUser(name)
     println(greeting)
+
+    // Extension Function Task: Vowel-Consonant-Vowel Shift
+    val testString = "bab"
+    println("Original: $testString, Shifted: ${testString.vcvShift()}")
+    val complexString = "cbabc"
+    println("Original: $complexString, Shifted: ${complexString.vcvShift()}")
 }
 
 fun greetUser(name: String): String {
