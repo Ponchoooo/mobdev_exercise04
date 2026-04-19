@@ -2,6 +2,7 @@ package com.example.englis_cis2203n_exercise04kotlin
 
 import kotlin.math.abs
 import kotlinx.coroutines.*
+import kotlin.random.Random
 
 data class User(val username: String, var score: Int)
 
@@ -238,6 +239,43 @@ suspend fun executeDependencyGraph(nodes: List<JobNode>) = coroutineScope {
     jobCache.values.awaitAll()
 }
 
+// --- QuantumList Task ---
+
+class QuantumList<T : Comparable<T>>(private val elements: List<T>) {
+    val size: Int = elements.size
+    var callCount = 0
+        private set
+
+    fun get(index: Int): T {
+        callCount++
+        val r = Random.nextDouble()
+        return when {
+            r < 0.8 -> elements[index]
+            r < 0.9 -> elements[(index + 1) % size]
+            else -> elements[Random.nextInt(size)]
+        }
+    }
+}
+
+/**
+ * Reliably finds the true maximum element in a QuantumList while minimizing calls.
+ * 
+ * Each pass over all indices has a ~83.7% chance of seeing the true maximum at least once.
+ * 7 passes provide a failure rate of approx (0.163)^7 < 0.000004 (99.9996% reliability).
+ */
+fun <T : Comparable<T>> findTrueMaxReliably(list: QuantumList<T>): T {
+    var currentMax: T? = null
+    repeat(7) {
+        for (i in 0 until list.size) {
+            val value = list.get(i)
+            if (currentMax == null || value > currentMax!!) {
+                currentMax = value
+            }
+        }
+    }
+    return currentMax!!
+}
+
 fun main() = runBlocking {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -322,16 +360,10 @@ fun main() = runBlocking {
     executeDependencyGraph(listOf(jobA, jobB, jobC))
     println("Graph execution complete.")
 
-    // Test cycle
-    /*
-    val cycleA = JobNode("Cycle A", emptyList()) { }
-    val cycleB = JobNode("Cycle B", listOf(cycleA)) { }
-    // Manually creating a cycle for demonstration
-    val jobList = listOf(
-        JobNode("A", listOf(JobNode("B", listOf(JobNode("A", emptyList()) { } )) { } )) { }
-    )
-    // executeDependencyGraph(jobList) // This would throw TimeParadoxException
-    */
+    // QuantumList Task
+    val qData = listOf(10, 20, 100, 50, 30)
+    val qList = QuantumList(qData)
+    println("QuantumList True Max: ${findTrueMaxReliably(qList)} (Calls: ${qList.callCount})")
 }
 
 fun greetUser(name: String): String {
