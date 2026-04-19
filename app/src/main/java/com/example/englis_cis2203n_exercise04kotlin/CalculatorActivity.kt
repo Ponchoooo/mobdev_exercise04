@@ -1,0 +1,15 @@
+package com.example.englis_cis2203n_exercise04kotlin
+
+import android.os.Bundle
+import androidx.appcompat.app.AppCompatActivity
+
+class CalculatorActivity : AppCompatActivity() {
+    private var currentInput: String = ""
+    private var firstOperand: Double = 0.0
+    private var currentOperator: String = ""
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_calculator)
+    }
+}

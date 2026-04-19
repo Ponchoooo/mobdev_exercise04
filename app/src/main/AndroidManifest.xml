@@ -12,15 +12,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ENGLIS_CIS2203NExercise04kotlin">
         <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:label="@string/app_name"
-            android:theme="@style/Theme.ENGLIS_CIS2203NExercise04kotlin">
+            android:name=".LoginActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <activity android:name=".CalculatorActivity" />
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.ENGLIS_CIS2203NExercise04kotlin">
         </activity>
     </application>
 
