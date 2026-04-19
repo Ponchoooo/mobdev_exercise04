@@ -7,6 +7,11 @@ fun main() {
     age += 1
     println("Hello, my name is $name and next year I am $age years old.")
 
+    // For loop task
+    for (i in 1..5) {
+        println("Number: $i")
+    }
+
     // Nullable variables task
     var nickname: String? = null
     println("Nickname length (null): ${nickname?.length}")
