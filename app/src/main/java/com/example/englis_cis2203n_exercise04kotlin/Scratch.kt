@@ -312,6 +312,31 @@ class DIContainer {
     }
 }
 
+// --- TemporalAnomaly Task ---
+
+interface TemporalAnomaly {
+    fun getTime(): Long
+}
+
+class AnomalyProcessor : TemporalAnomaly {
+    private var lastReportedTime: Long? = null
+    private val primeDigits = setOf(2, 3, 5, 7)
+
+    override fun getTime(): Long {
+        val realTime = System.currentTimeMillis()
+        val lastDigit = (realTime % 10).toInt()
+
+        return if (lastDigit in primeDigits) {
+            lastReportedTime = realTime
+            realTime
+        } else {
+            val reported = (lastReportedTime ?: realTime) - 3000
+            lastReportedTime = reported
+            reported
+        }
+    }
+}
+
 // --- Knight Movement Task with context receivers simulation ---
 
 class Board(val size: Int = 8)
@@ -433,6 +458,12 @@ fun main() = runBlocking {
     container.bind(Arithmetic::class, SabotageArithmetic::class)
     val calc = container.inject(Arithmetic::class)
     println("Sabotaged Subtraction (10 - 4): ${calc.subtract(10, 4)}") // Expected 4 - 10 = -6
+
+    // TemporalAnomaly Task
+    val anomaly = AnomalyProcessor()
+    println("Anomaly Time 1: ${anomaly.getTime()}")
+    println("Anomaly Time 2: ${anomaly.getTime()}")
+    println("Anomaly Time 3: ${anomaly.getTime()}")
 
     // Knight Movement Task
     val board = Board()
