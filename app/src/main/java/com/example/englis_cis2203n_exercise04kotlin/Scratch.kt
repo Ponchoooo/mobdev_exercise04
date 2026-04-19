@@ -71,6 +71,29 @@ fun String.vcvShift(): String {
     return result.toString()
 }
 
+fun countPalindromicSubstrings(s: String): Int {
+    var count = 0
+    for (i in 0 until s.length) {
+        for (j in i + 3..s.length) {
+            val sub = s.substring(i, j)
+            if (sub == sub.reversed()) {
+                count++
+            }
+        }
+    }
+    return count
+}
+
+fun countK(s: String): Int = s.count { it == 'K' }
+
+fun sortStringsComplex(strings: List<String>): List<String> {
+    return strings.sortedWith(
+        compareByDescending<String> { 
+            if (it.isEmpty()) 0.0 else countPalindromicSubstrings(it).toDouble() / it.length 
+        }.thenByDescending { countK(it) }
+    )
+}
+
 fun main() {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -121,6 +144,10 @@ fun main() {
     // Odd-Even Alternating Sum with a Twist
     val numbers = listOf(7, 14, 3) // 7->7, 14->5, 3->3. Logic: 7 - 5 + 3 = 5
     println("Alternating Sum of $numbers: ${alternatingSumWithTwist(numbers)}")
+
+    // Complex String Sort Task
+    val stringList = listOf("racecar", "level", "KKK", "abc", "deed")
+    println("Sorted Strings: ${sortStringsComplex(stringList)}")
 }
 
 fun greetUser(name: String): String {
