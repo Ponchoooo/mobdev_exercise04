@@ -4,6 +4,21 @@ import kotlin.math.abs
 
 data class User(val username: String, var score: Int)
 
+data class Alien(var name: String?, var age: Int?)
+
+fun processAliens(aliens: List<Alien>) {
+    aliens.forEach { alien ->
+        // If name is null but age is even, assign name to "Zog-[age]"
+        if (alien.name == null && alien.age != null && alien.age!! % 2 == 0) {
+            alien.name = "Zog-${alien.age}"
+        }
+        // If age is null but name has exactly 4 letters, set age to ASCII value of first letter
+        if (alien.age == null && alien.name != null && alien.name!!.length == 4) {
+            alien.age = alien.name!![0].code
+        }
+    }
+}
+
 fun alternatingSumWithTwist(numbers: List<Int>): Int {
     var total = 0
     for (i in numbers.indices) {
@@ -72,6 +87,15 @@ fun main() {
     for (user in users) {
         println("User: ${user.username}, Score: ${user.score}")
     }
+
+    // Alien processing task
+    val aliens = listOf(
+        Alien(null, 24),
+        Alien("Mars", null),
+        Alien("Pluto", null)
+    )
+    processAliens(aliens)
+    println("Processed Aliens: $aliens")
 
     // For loop task
     for (i in 1..5) {
