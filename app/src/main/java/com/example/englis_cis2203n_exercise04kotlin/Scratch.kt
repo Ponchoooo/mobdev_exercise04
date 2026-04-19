@@ -1,6 +1,7 @@
 package com.example.englis_cis2203n_exercise04kotlin
 
 import kotlin.math.abs
+import kotlin.reflect.KClass
 
 data class User(val username: String, var score: Int)
 
@@ -148,6 +149,50 @@ fun generateCustomSequence(n: Int) = sequence {
     }
 }
 
+// --- State Machine DSL Task ---
+
+class StateMachineDSL {
+    val transitions = mutableMapOf<String, MutableSet<String>>()
+    var currentState: String? = null
+
+    fun countVowels(s: String): Int = s.count { it.lowercaseChar() in "aeiou" }
+
+    inline fun <reified T : Any> initialState() {
+        currentState = T::class.simpleName
+    }
+
+    inline fun <reified From : Any> state(block: StateConfig.() -> Unit) {
+        val config = StateConfig(From::class.simpleName ?: "")
+        config.block()
+        transitions.getOrPut(config.name) { mutableSetOf() }.addAll(config.targets)
+    }
+
+    inner class StateConfig(val name: String) {
+        val targets = mutableListOf<String>()
+
+        inline fun <reified To : Any> transitionTo() {
+            val targetName = To::class.simpleName ?: ""
+            if (countVowels(targetName) > countVowels(name)) {
+                targets.add(targetName)
+            } else {
+                println("Transition from $name to $targetName REJECTED: Not enough vowels.")
+            }
+        }
+    }
+}
+
+fun stateMachine(block: StateMachineDSL.() -> Unit): StateMachineDSL {
+    val dsl = StateMachineDSL()
+    dsl.block()
+    return dsl
+}
+
+// Test Classes
+class Cat // 1 vowel
+class Hippo // 2 vowels
+class Eagle // 3 vowels
+class Ant // 1 vowel
+
 fun main() {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -209,6 +254,19 @@ fun main() {
     // Alphabetical Operations Task
     val opInput = "A+3, C-2, B*2"
     println("Alphabetical Operations Result: ${executeAlphabeticalOperations(opInput)}")
+
+    // State Machine DSL Task
+    val sm = stateMachine {
+        initialState<Cat>()
+        state<Cat> {
+            transitionTo<Hippo>() // Allowed (2 > 1)
+            transitionTo<Ant>()   // Rejected (1 not > 1)
+        }
+        state<Hippo> {
+            transitionTo<Eagle>() // Allowed (3 > 2)
+        }
+    }
+    println("State Machine Transitions: ${sm.transitions}")
 }
 
 fun greetUser(name: String): String {
