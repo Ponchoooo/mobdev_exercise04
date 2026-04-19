@@ -94,6 +94,39 @@ fun sortStringsComplex(strings: List<String>): List<String> {
     )
 }
 
+fun executeAlphabeticalOperations(input: String): Map<Char, Int> {
+    val regex = """([A-Z])([-+*/])(\d+)""".toRegex()
+    val operations = input.split(", ").mapNotNull { part ->
+        regex.find(part.trim())?.let { match ->
+            val (variable, operator, value) = match.destructured
+            Triple(variable[0], operator, value.toInt())
+        }
+    }.sortedBy { it.first }
+
+    val results = mutableMapOf<Char, Int>()
+    
+    // Initialize variables to 1
+    operations.forEach { (variable, _, _) ->
+        if (!results.containsKey(variable)) {
+            results[variable] = 1
+        }
+    }
+
+    // Execute operations
+    operations.forEach { (variable, operator, value) ->
+        val current = results[variable] ?: 1
+        results[variable] = when (operator) {
+            "+" -> current + value
+            "-" -> current - value
+            "*" -> current * value
+            "/" -> if (value != 0) current / value else current
+            else -> current
+        }
+    }
+
+    return results
+}
+
 fun generateCustomSequence(n: Int) = sequence {
     var current = n.toLong()
     var count = 1
@@ -172,6 +205,10 @@ fun main() {
 
     // Custom Sequence Task
     println("Sequence starting from 3: ${generateCustomSequence(3).toList()}")
+
+    // Alphabetical Operations Task
+    val opInput = "A+3, C-2, B*2"
+    println("Alphabetical Operations Result: ${executeAlphabeticalOperations(opInput)}")
 }
 
 fun greetUser(name: String): String {
