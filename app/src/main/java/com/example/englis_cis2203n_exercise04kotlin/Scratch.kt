@@ -7,6 +7,12 @@ fun main() {
     age += 1
     println("Hello, my name is $name and next year I am $age years old.")
 
+    // Nullable variables task
+    var nickname: String? = null
+    println("Nickname length (null): ${nickname?.length}")
+    nickname = "Clinty"
+    println("Nickname length (not null): ${nickname?.length}")
+
     // Task A3 (General) - greetUser
     val greeting = greetUser(name)
     println(greeting)
