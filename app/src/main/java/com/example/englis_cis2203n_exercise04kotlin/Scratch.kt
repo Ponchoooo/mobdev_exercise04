@@ -385,6 +385,36 @@ fun Flow<Int>.juggle(capacity: Int): Flow<Int> = flow {
     }
 }
 
+// --- EncryptedString Task ---
+
+@JvmInline
+value class EncryptedString(val data: ByteArray) {
+    operator fun plus(other: EncryptedString): EncryptedString {
+        val maxLen = maxOf(this.data.size, other.data.size)
+        val result = ByteArray(maxLen)
+        
+        for (i in 0 until maxLen) {
+            val byte1 = if (i < this.data.size) this.data[i] else getFib(i - this.data.size)
+            val byte2 = if (i < other.data.size) other.data[i] else getFib(i - other.data.size)
+            result[i] = (byte1.toInt() xor byte2.toInt()).toByte()
+        }
+        return EncryptedString(result)
+    }
+
+    private fun getFib(index: Int): Byte {
+        if (index == 0) return 0
+        if (index == 1) return 1
+        var a = 0
+        var b = 1
+        for (i in 2..index) {
+            val next = (a + b) % 256
+            a = b
+            b = next
+        }
+        return b.toByte()
+    }
+}
+
 fun main() = runBlocking {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -500,6 +530,12 @@ fun main() = runBlocking {
     // Custom Flow Operator Task
     println("Juggle Flow (Capacity 2):")
     (1..5).asFlow().juggle(2).collect { println("Received: $it") }
+
+    // EncryptedString Task
+    val es1 = EncryptedString(byteArrayOf(1, 2, 3))
+    val es2 = EncryptedString(byteArrayOf(10, 20, 30, 40, 50))
+    val result = es1 + es2
+    println("EncryptedString XOR Result: ${result.data.joinToString()}")
 }
 
 fun greetUser(name: String): String {
