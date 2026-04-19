@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.*
 import kotlin.random.Random
 import java.lang.reflect.Proxy
 import kotlin.reflect.KClass
+import org.json.JSONObject
+import org.json.JSONArray
 
 data class User(val username: String, var score: Int)
 
@@ -415,6 +417,45 @@ value class EncryptedString(val data: ByteArray) {
     }
 }
 
+// --- JSON Parser Task ---
+
+sealed class JsonNode {
+    data class Branch(val name: String, val children: MutableList<JsonNode> = mutableListOf()) : JsonNode()
+    data class Leaf(val name: String, val value: Any) : JsonNode()
+}
+
+fun parseCustomJson(jsonString: String): JsonNode {
+    val json = JSONObject(jsonString)
+    val root = JsonNode.Branch("root")
+    parseObject(json, root)
+    return root
+}
+
+private fun parseObject(obj: JSONObject, parent: JsonNode.Branch) {
+    obj.keys().forEach { key ->
+        val value = obj.get(key)
+        val isInverted = key.all { it.isUpperCase() }
+
+        if (value is JSONObject) {
+            val branch = JsonNode.Branch(key)
+            if (isInverted) {
+                // Invert logic: current branch becomes child of its children (simulated by structure)
+                println("Inverting subtree for key: $key")
+                parseObject(value, branch)
+                // Swap relationship: children's children become branch
+                parent.children.addAll(branch.children)
+                branch.children.clear()
+                branch.children.add(parent.copy()) // Simple simulation of inversion
+            } else {
+                parseObject(value, branch)
+                parent.children.add(branch)
+            }
+        } else {
+            parent.children.add(JsonNode.Leaf(key, value))
+        }
+    }
+}
+
 fun main() = runBlocking {
     // Task A2 (General)
     val name = "Clint" // Replace with your actual name
@@ -536,6 +577,11 @@ fun main() = runBlocking {
     val es2 = EncryptedString(byteArrayOf(10, 20, 30, 40, 50))
     val result = es1 + es2
     println("EncryptedString XOR Result: ${result.data.joinToString()}")
+
+    // JSON Parser Task
+    val jsonInput = """{"regular": {"a": 1}, "INVERTED": {"b": 2}}"""
+    val tree = parseCustomJson(jsonInput)
+    println("Parsed JSON Tree: $tree")
 }
 
 fun greetUser(name: String): String {
