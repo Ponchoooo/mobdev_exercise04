@@ -6,4 +6,12 @@ fun main() {
     var age = 23           // Replace with your actual age
     age += 1
     println("Hello, my name is $name and next year I am $age years old.")
+
+    // Task A3 (General) - greetUser
+    val greeting = greetUser(name)
+    println(greeting)
+}
+
+fun greetUser(name: String): String {
+    return "Hello, $name! Welcome to Kotlin development."
 }
