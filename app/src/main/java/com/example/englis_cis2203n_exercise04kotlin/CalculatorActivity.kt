@@ -16,4 +16,9 @@ class CalculatorActivity : AppCompatActivity() {
     private fun addNumbers(a: Double, b: Double): Double {
         return a + b
     }
+
+    private fun performOperation() {
+        val number = currentInput.toDoubleOrNull() ?: 0.0
+        // Further logic will go here
+    }
 }
